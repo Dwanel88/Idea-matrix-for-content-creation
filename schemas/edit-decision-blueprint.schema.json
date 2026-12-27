@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ideamatrix.local/schemas/edit-decision-blueprint.schema.json",
+  "title": "IDEA MATRIX Edit Decision Blueprint", "type": "object",
+  "required": ["schema_version","engine","engine_version","decisions","timeline_provenance","approval_policy","resolve_execution_mode"],
+  "properties": {
+    "schema_version": {"type":"string"}, "engine":{"const":"edit_decision"}, "engine_version":{"type":"string"}, "project_id":{"type":["string","null"]},
+    "creative_direction":{"type":"object"}, "sequence_plan":{"type":"array"},
+    "decisions":{"type":"array","items":{"type":"object","required":["decision_id","target_id","action","rationale","status"],"properties":{
+      "decision_id":{"type":"string"},"target_id":{"type":"string"},"target_type":{"enum":["shot","sequence","timeline"]},
+      "action":{"enum":["KEEP","TRIM","EXTEND","MOVE","REMOVE","REPLACE","REORDER","ENHANCE","REVIEW"]},"rationale":{"type":"string"},"expected_benefit":{"type":"string"},
+      "trade_offs":{"type":"array","items":{"type":"string"}},"implementation":{"type":"array","items":{"type":"string"}},"evidence":{"type":"array"},
+      "priority":{"enum":["critical","high","medium","low"]},"confidence":{"type":"object"},"approval_required":{"type":"boolean"},
+      "status":{"enum":["proposed","approved","rejected","overridden","blocked","superseded"]}}}},
+    "timeline_provenance":{"type":"object","required":["state_scope"],"properties":{"project_id":{"type":["string","null"]},"timeline_id":{"type":["string","null"]},"fingerprint":{"type":["string","null"]},"inspected_at":{"type":["string","null"]},"state_scope":{"enum":["live","saved_only","partial","unavailable","not_supplied"]},"fingerprint_coverage":{"type":"array"},"limitations":{"type":"array"}}},
+    "approval_policy":{"const":"hybrid"},"resolve_execution_mode":{"const":"assisted"},"limitations":{"type":"array"}
+  }
+}

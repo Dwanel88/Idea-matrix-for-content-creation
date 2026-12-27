@@ -20,11 +20,12 @@ class Confidence:
 class DecisionInput:
     project_id: str | None = None
     brief: dict[str, Any] = field(default_factory=dict)
-    engine1_report: dict[str, Any] = field(default_factory=dict)
-    engine2_report: dict[str, Any] = field(default_factory=dict)
+    engine1_report: Any = field(default_factory=dict)
+    engine2_report: Any = field(default_factory=dict)
     timeline_state: dict[str, Any] = field(default_factory=dict)
     constraints: dict[str, Any] = field(default_factory=dict)
     editor_overrides: list[dict[str, Any]] = field(default_factory=list)
+    final_audit_evidence: dict[str, Any] = field(default_factory=dict)
 @dataclass
 class EditDecision:
     decision_id: str
@@ -54,7 +55,7 @@ class TimelineProvenance:
 class EditBlueprint:
     schema_version: str = "1.0.0"
     engine: str = "edit_decision"
-    engine_version: str = "0.1.0"
+    engine_version: str = "0.2.0"
     project_id: str | None = None
     creative_direction: dict[str, Any] = field(default_factory=dict)
     sequence_plan: list[dict[str, Any]] = field(default_factory=list)

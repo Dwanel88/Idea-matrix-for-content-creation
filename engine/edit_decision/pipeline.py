@@ -20,16 +20,12 @@ class EditDecisionPipeline:
         if not data.engine2_report: limitations.append("Engine 2 report not supplied; reference-informed analysis is unavailable.")
         if state.get("state_scope")!="live": limitations.append("Live Resolve timeline was not verified; blueprint is advisory and cannot authorize timeline writes or IDEA MATRIX-initiated renders.")
         limitations.extend(e1.get("limitations",[]) or []); limitations.extend(e2.get("limitations",[]) or [])
-        warnings=validate_project_consistency(data.project_id,e1,e2); limitations.extend(warnings)
+        limitations.extend(validate_project_consistency(data.project_id,e1,e2))
         matches=e2.get("matches",[])
-        reference_direction={"reference_informed":[{"match_id":m.get("match_id"),"reference_id":m.get("reference_id"),"target_shot_ids":m.get("target_shot_ids",[]),"rationale":m.get("rationale"),"borrow":m.get("borrow",[]),"avoid":m.get("avoid",[]),"confidence":m.get("confidence")} for m in matches]}
+        reference_direction=[{"match_id":m.get("match_id"),"reference_id":m.get("reference_id"),"target_shot_ids":m.get("target_shot_ids",[]),"rationale":m.get("rationale"),"borrow":m.get("borrow",[]),"avoid":m.get("avoid",[]),"confidence":m.get("confidence")} for m in matches]
         story=self.story.build(data.brief,e1["shots"],e1["sequences"]); pacing=self.pacing.analyze(e1["shots"],data.brief)
-        direction=self.direction.build(data.brief,e1,e2,data.constraints); direction["reference_matches"]=reference_direction["reference_informed"]
+        direction=self.direction.build(data.brief,e1,e2,data.constraints); direction["reference_matches"]=reference_direction
         feasibility=self.feasibility.evaluate(decisions,data.constraints,state)
         provenance=TimelineProvenance(project_id=state.get("project_id") or data.project_id,timeline_id=state.get("timeline_id"),fingerprint=state.get("fingerprint"),inspected_at=state.get("inspected_at"),state_scope=state.get("state_scope","not_supplied"),fingerprint_coverage=state.get("fingerprint_coverage",[]),limitations=state.get("limitations",[]))
-        blueprint=EditBlueprint(project_id=data.project_id,creative_direction=direction,sequence_plan=[story],decisions=decisions,timeline_provenance=provenance,limitations=limitations)
-        # Attach analytical subsystems without changing the stable decision contract.
-        blueprint.sequence_plan.append({"type":"pacing_analysis","result":pacing})
-        blueprint.sequence_plan.append({"type":"feasibility","result":feasibility})
-        blueprint.sequence_plan.append({"type":"final_audit_template","result":self.audit.run()})
+        blueprint=EditBlueprint(project_id=data.project_id,creative_direction=direction,sequence_plan=[story,{"type":"pacing_analysis","result":pacing},{"type":"feasibility","result":feasibility},{"type":"final_video_audit","result":self.audit.run(data.final_audit_evidence)}],decisions=decisions,timeline_provenance=provenance,limitations=limitations)
         return blueprint

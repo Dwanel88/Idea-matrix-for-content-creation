@@ -24,7 +24,9 @@ class EditDecisionPipeline:
         matches=e2.get("matches",[])
         reference_direction=[{"match_id":m.get("match_id"),"reference_id":m.get("reference_id"),"target_shot_ids":m.get("target_shot_ids",[]),"rationale":m.get("rationale"),"borrow":m.get("borrow",[]),"avoid":m.get("avoid",[]),"confidence":m.get("confidence")} for m in matches]
         story=self.story.build(data.brief,e1["shots"],e1["sequences"]); pacing=self.pacing.analyze(e1["shots"],data.brief)
-        direction=self.direction.build(data.brief,e1,e2,data.constraints); direction["reference_matches"]=reference_direction
+        direction=self.direction.build(data.brief,e1,e2,data.constraints)
+        # Keep the established reference_informed key as a compatibility alias.
+        direction["reference_matches"]=reference_direction; direction["reference_informed"]=reference_direction
         feasibility=self.feasibility.evaluate(decisions,data.constraints,state)
         provenance=TimelineProvenance(project_id=state.get("project_id") or data.project_id,timeline_id=state.get("timeline_id"),fingerprint=state.get("fingerprint"),inspected_at=state.get("inspected_at"),state_scope=state.get("state_scope","not_supplied"),fingerprint_coverage=state.get("fingerprint_coverage",[]),limitations=state.get("limitations",[]))
         blueprint=EditBlueprint(project_id=data.project_id,creative_direction=direction,sequence_plan=[story,{"type":"pacing_analysis","result":pacing},{"type":"feasibility","result":feasibility},{"type":"final_video_audit","result":self.audit.run(data.final_audit_evidence)}],decisions=decisions,timeline_provenance=provenance,limitations=limitations)

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ideamatrix.local/schemas/engine-report-envelope.schema.json",
+  "title": "IDEA MATRIX Engine Report Envelope",
+  "description": "Shared versioned metadata envelope for specialist engine reports.",
+  "type": "object",
+  "required": ["schema_version", "engine", "engine_version", "project_id", "status", "inputs_inspected", "limitations"],
+  "properties": {
+    "schema_version": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$"},
+    "engine": {"enum": ["shot_analysis", "reference_matching", "edit_decision"]},
+    "engine_version": {"type": "string"},
+    "project_id": {"type": ["string", "null"]},
+    "status": {"enum": ["complete", "partial", "blocked", "failed"]},
+    "inputs_inspected": {"type": "array", "items": {"type": "string"}},
+    "limitations": {"type": "array", "items": {"type": "string"}},
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind", "statement"],
+        "properties": {
+          "kind": {"enum": ["observed", "provided", "inferred", "assumption", "recommendation", "unverified"]},
+          "statement": {"type": "string"},
+          "source_id": {"type": ["string", "null"]},
+          "locator": {"type": ["string", "null"]}
+        },
+        "additionalProperties": true
+      }
+    },
+    "confidence": {
+      "type": ["object", "null"],
+      "properties": {
+        "level": {"enum": ["high", "medium", "low"]},
+        "reason": {"type": "string"}
+      },
+      "required": ["level", "reason"],
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": true
+}

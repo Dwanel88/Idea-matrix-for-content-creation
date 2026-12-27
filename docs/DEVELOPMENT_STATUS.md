@@ -24,3 +24,12 @@ The current Resolve timeline is authoritative. No IDEA MATRIX timeline write or 
 
 ## Independent test record
 The new tests use deterministic fake media and a fake Resolve scripting object. They test contracts and logic without requiring Resolve, FFmpeg or OpenCV. They do not validate decoding of real camera footage, accuracy of scene detection, semantic understanding, or a real Resolve installation. CI status must be checked for the latest commit before describing the full suite as passed.
+
+
+## Latest verified CI run
+- Workflow: IDEA MATRIX tests
+- Run: 52089179135
+- Tested commit: 29aef8a58a11f540fe2d8d31344d7ee7af3409a9
+- Result: passed on Python 3.11, 3.12 and 3.13.
+- Scope: 22 unit/contract tests per Python version, including the pre-existing Engine 3 tests and new Engine 1, Engine 2 matching, coordinator and Resolve read-only adapter tests.
+- This is an independent hosted CI run. It is not a real-footage validation or a test against an installed DaVinci Resolve instance.

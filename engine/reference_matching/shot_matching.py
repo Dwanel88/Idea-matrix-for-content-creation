@@ -3,22 +3,27 @@ from __future__ import annotations
 import re
 from typing import Any
 from .models import ReferenceMatch, MatchScore, Confidence
-
+_PLACEHOLDERS={"none","null","unknown","n/a","na","not assessed",""}
 def _tokens(value: Any) -> set[str]:
     if value is None: return set()
-    if isinstance(value,dict): value=" ".join(str(v) for v in value.values())
-    if isinstance(value,(list,tuple,set)): value=" ".join(str(v) for v in value)
-    return {x for x in re.findall(r"[a-z0-9]+",str(value).lower()) if len(x)>2}
-
+    if isinstance(value,dict): value=list(value.values())
+    if isinstance(value,(list,tuple,set)):
+        tokens=set()
+        for item in value: tokens.update(_tokens(item))
+        return tokens
+    raw=str(value).strip().lower()
+    if raw in _PLACEHOLDERS: return set()
+    return {x for x in re.findall(r"[a-z0-9]+",raw) if len(x)>2 and x not in _PLACEHOLDERS}
 def match_shots_to_references(engine1_report: dict[str,Any] | None, references: list[dict[str,Any]], min_score: float=0.15) -> list[dict[str,Any]]:
     if not engine1_report: return []
     matches=[]
     for shot in engine1_report.get("shots",[]):
         shot_text=_tokens([shot.get("purpose"),shot.get("findings"),shot.get("description"),shot.get("visual_observations"),shot.get("requirements")])
+        if not shot_text: continue
         for ref in references:
             obs=ref.get("observations",{}) if isinstance(ref,dict) else {}
             ref_text=_tokens([ref.get("title"),ref.get("techniques"),obs])
-            if not shot_text or not ref_text: continue
+            if not ref_text: continue
             overlap=shot_text & ref_text; union=shot_text | ref_text
             score=len(overlap)/len(union) if union else 0.0
             if score < min_score: continue

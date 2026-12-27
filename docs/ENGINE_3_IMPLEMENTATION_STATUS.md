@@ -11,11 +11,10 @@
 - Final-video audit checklist that marks missing evidence as not assessed.
 - Render provenance comparison contract.
 - Safe Resolve gateway requiring explicit approval, live timeline inspection and matching fingerprint before delegating an operation.
-- Unit-test source for normalization, pipeline composition, project mismatch, approval/freshness guard and render mismatch.
 - GitHub Actions test workflow targeting Python 3.11, 3.12 and 3.13.
 
 ## Verification status
-The tests have **not yet been confirmed as executed**. The workflow file is committed, but no workflow run was returned by GitHub at the time of this status check. Do not describe the suite as passing until a real run reports success.
+The Engine 3 unit suite passed on Python 3.11, 3.12 and 3.13 in GitHub Actions for source commit 7d287c2883dbc1567a31875b8029ff7d1dc02266. The run completed successfully: https://github.com/Dwanel88/Idea-matrix-for-content-creation/actions/runs/52085779881. A later README-only commit does not change the tested source. The latest workflow run should still be checked for the exact latest commit before a release tag is created.
 
 ## Not implemented / must not be represented as working
 - Engine 1's full source package is not yet present in the repository tree; its archived package must be recovered and verified before exact contract integration can be certified.

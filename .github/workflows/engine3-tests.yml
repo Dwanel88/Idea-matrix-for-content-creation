@@ -1,7 +1,7 @@
-name: Engine 3 tests
+name: IDEA MATRIX tests
 on:
   push:
-    branches: [main]
+    branches: [main, "integration/**"]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -19,5 +19,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Run unit tests
+      - name: Run complete unit test suite
         run: python -m unittest discover -s tests -v
